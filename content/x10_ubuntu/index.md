@@ -57,19 +57,21 @@ sudo apt install libfuse2t64
 
 :::
 
-ホームの `Applications` フォルダに置きます。
+ホームの `Applications` フォルダに、**`arduino-ide.AppImage`** という名前で置きます。
 
-- 2.3.10 は 2026年9月時点の最新版
-- 新しい版が出ていたら、番号を読みかえる
+- 2.3.10 は 2026年9月時点の最新版。新しい版なら URL の番号を読みかえる
 - `chmod +x` で「実行してよい」印をつける
+
+> ⚠ 名前に**版番号を入れない**。入れると、IDE が自分でアップデートしたときに名前が変わり、起動できなくなります。
 
 :::
 
 ```bash 2. ダウンロードして実行できるようにする
 mkdir -p ~/Applications
 cd ~/Applications
-wget https://downloads.arduino.cc/arduino-ide/arduino-ide_2.3.10_Linux_64bit.AppImage
-chmod +x arduino-ide_2.3.10_Linux_64bit.AppImage
+wget -O arduino-ide.AppImage \
+  https://downloads.arduino.cc/arduino-ide/arduino-ide_2.3.10_Linux_64bit.AppImage
+chmod +x arduino-ide.AppImage
 ```
 
 ---
@@ -88,7 +90,7 @@ Ubuntu 24.04 以降は **AppArmor** の制限で、そのままでは起動の�
 :::
 
 ```bash 3. 起動してみる
-~/Applications/arduino-ide_2.3.10_Linux_64bit.AppImage --no-sandbox
+~/Applications/arduino-ide.AppImage --no-sandbox
 ```
 
 ---
@@ -107,7 +109,7 @@ Ubuntu 24.04 以降は **AppArmor** の制限で、そのままでは起動の�
 ```bash 4-1. 起動用のスクリプトを作る
 cat << 'EOF' > ~/Applications/launch-arduino.sh
 #!/bin/bash
-exec "$HOME/Applications/arduino-ide_2.3.10_Linux_64bit.AppImage" --no-sandbox "$@"
+exec "$HOME/Applications/arduino-ide.AppImage" --no-sandbox "$@"
 EOF
 chmod +x ~/Applications/launch-arduino.sh
 ```
@@ -129,7 +131,7 @@ chmod +x ~/Applications/launch-arduino.sh
 
 ```bash 4-2. ランチャーの項目とアイコンを作る
 mkdir -p ~/.local/share/icons ~/.local/share/applications
-(cd /tmp && ~/Applications/arduino-ide_2.3.10_Linux_64bit.AppImage --appimage-extract 'usr/share/icons/*' > /dev/null)
+(cd /tmp && ~/Applications/arduino-ide.AppImage --appimage-extract 'usr/share/icons/*' > /dev/null)
 cp /tmp/squashfs-root/usr/share/icons/hicolor/512x512/apps/arduino-ide.png ~/.local/share/icons/
 rm -rf /tmp/squashfs-root
 cat << EOF > ~/.local/share/applications/arduino-ide.desktop
@@ -204,6 +206,7 @@ groups    # 表示に plugdev があるか確かめる
 
 - **起動しない** → 端末から起動して、エラーを読む（FUSE → 1 ／ サンドボックス → 3）
 - **アプリの一覧に出ない** → ログインしなおす
+- **アップデートしたら起動しなくなった** → `~/Applications` の AppImage を `arduino-ide.AppImage` に名前を変える（手順2）
 - **書きこみで止まる** → RESET を押しながら USB をさしなおす
 - **Permission denied** → `groups` に `plugdev` がなければ、`sudo usermod -aG plugdev $USER` のあとログインしなおす
 
