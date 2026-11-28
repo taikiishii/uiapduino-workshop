@@ -187,10 +187,12 @@ def tact(d, col_a, col_b):
         for y in (yg, yd):
             d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=GOLD,
                       outline=(180, 150, 40), width=2)
-    center(d, mx, yg - 62, "%d列どうし・%d列どうしは いつもつながっている" % (col_a, col_b),
-           bold(15), (120, 128, 132))
-    center(d, mx, yd + 40, "押すと %d列 と %d列 がつながる" % (col_a, col_b),
-           bold(15), (120, 128, 132))
+    right = cx(30) + 12                 # 右はしの行名（j〜a）にかからないように
+    for y, text in ((yg - 62, "%d列どうし・%d列どうしは いつもつながっている" % (col_a, col_b)),
+                    (yd + 40, "押すと %d列 と %d列 がつながる" % (col_a, col_b))):
+        bb_ = d.textbbox((0, 0), text, font=bold(15))
+        tx = min(mx, right - (bb_[2] - bb_[0]) / 2)
+        center(d, tx, y, text, bold(15), (120, 128, 132))
 
 def vr(d, col, row):
     """可変抵抗（つまみ）。上から見ると正方形で、3行ぶんの大きさ。
